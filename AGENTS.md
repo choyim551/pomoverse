@@ -1,6 +1,6 @@
 # AI Agent Instructions: Pomoverse
 
-Status: Draft · Version 0.1 · Last updated: 27 December 2026
+Status: Approved · Version 1.0 · Last updated: 28 December 2026
 
 ## 1. Project Context
 
