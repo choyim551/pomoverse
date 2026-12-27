@@ -5,7 +5,9 @@ import type { Logger } from 'pino';
 import { ApiError, buildErrorResponse } from './lib/errors.ts';
 import { createLogger } from './lib/logger.ts';
 import { accountRoutes } from './modules/account/routes.ts';
+import { auth, type Auth } from './modules/auth/auth.ts';
 import { authOpenApi } from './modules/auth/openapi.ts';
+import { createAuthRoutes } from './modules/auth/routes.ts';
 import { labelsRoutes } from './modules/labels/routes.ts';
 import { presetsRoutes } from './modules/presets/routes.ts';
 import { rewardsRoutes } from './modules/rewards/routes.ts';
@@ -18,6 +20,7 @@ import { timerRoutes } from './modules/timer/routes.ts';
 
 export interface CreateAppOptions {
   logger?: Logger;
+  auth?: Auth;
 }
 
 const REQUEST_START_TIME = new WeakMap<Request, number>();
@@ -33,6 +36,7 @@ function getRequestId(request: Request): string {
 
 export function createApp(options: CreateAppOptions = {}) {
   const logger = options.logger ?? createLogger({ level: 'silent' });
+  const authInstance = options.auth ?? auth;
 
   return new Elysia({ prefix: '/api' })
     .use(
@@ -148,6 +152,7 @@ export function createApp(options: CreateAppOptions = {}) {
         },
       },
     )
+    .use(createAuthRoutes(authInstance, getRequestId))
     .use(settingsRoutes)
     .use(accountRoutes)
     .use(presetsRoutes)

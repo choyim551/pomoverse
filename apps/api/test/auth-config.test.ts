@@ -1,5 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { isValidUsername } from '../src/modules/auth/auth.ts';
+import { createApp } from '../src/app.ts';
+import {
+  EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
+  MIN_PASSWORD_LENGTH,
+  SESSION_EXPIRES_IN_SECONDS,
+  SESSION_UPDATE_AGE_SECONDS,
+  SIGN_IN_RATE_LIMIT_MAX_ATTEMPTS,
+  SIGN_IN_RATE_LIMIT_WINDOW_SECONDS,
+  auth,
+  isValidUsername,
+} from '../src/modules/auth/auth.ts';
 
 describe('username validator', () => {
   test('accepts lowercase alphanumeric, underscore, and dot with at least 3 chars', () => {
@@ -22,5 +32,131 @@ describe('username validator', () => {
     expect(isValidUsername('alice smith')).toBe(false);
     expect(isValidUsername('alice-1')).toBe(false);
     expect(isValidUsername('alice@mail')).toBe(false);
+  });
+});
+
+describe('auth configuration for sign-in', () => {
+  test('configures session lifetime, renewal interval, password policy, verification TTL, and rate limits', async () => {
+    const ctx = await auth.$context;
+
+    expect(ctx.sessionConfig.expiresIn).toBe(SESSION_EXPIRES_IN_SECONDS);
+    expect(ctx.sessionConfig.expiresIn).toBe(60 * 60 * 24 * 30);
+    expect(ctx.sessionConfig.updateAge).toBe(SESSION_UPDATE_AGE_SECONDS);
+    expect(ctx.sessionConfig.updateAge).toBe(60 * 15);
+    expect(ctx.password.config.minPasswordLength).toBe(MIN_PASSWORD_LENGTH);
+    expect(ctx.password.config.minPasswordLength).toBe(8);
+    expect(ctx.options.emailAndPassword?.requireEmailVerification).toBe(true);
+    expect(ctx.options.emailVerification?.expiresIn).toBe(EMAIL_VERIFICATION_EXPIRES_IN_SECONDS);
+    expect(ctx.options.emailVerification?.expiresIn).toBe(60 * 30);
+    expect(ctx.rateLimit.enabled).toBe(true);
+    expect(ctx.rateLimit.customRules?.['/sign-in/email']).toEqual({
+      window: SIGN_IN_RATE_LIMIT_WINDOW_SECONDS,
+      max: SIGN_IN_RATE_LIMIT_MAX_ATTEMPTS,
+    });
+    expect(ctx.rateLimit.customRules?.['/sign-in/username']).toEqual({
+      window: SIGN_IN_RATE_LIMIT_WINDOW_SECONDS,
+      max: SIGN_IN_RATE_LIMIT_MAX_ATTEMPTS,
+    });
+  });
+});
+
+describe('mounted sign-in routes (request guards)', () => {
+  const app = createApp();
+
+  test('POST /api/auth/sign-in/email rejects invalid email format and sets X-Request-Id', async () => {
+    const response = await app.handle(
+      new Request('http://localhost/api/auth/sign-in/email', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-forwarded-for': '198.51.100.1',
+        },
+        body: JSON.stringify({ email: 'not-an-email', password: 'password123' }),
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get('x-request-id')).toBeTruthy();
+    const body = (await response.json()) as { code?: string; message?: string };
+    expect(body.code).toBe('INVALID_EMAIL');
+  });
+
+  test('POST /api/auth/sign-in/username rejects uppercase username and sets X-Request-Id', async () => {
+    const response = await app.handle(
+      new Request('http://localhost/api/auth/sign-in/username', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-forwarded-for': '198.51.100.2',
+        },
+        body: JSON.stringify({ username: 'Alice', password: 'password123' }),
+      }),
+    );
+
+    expect(response.status).toBe(422);
+    expect(response.headers.get('x-request-id')).toBeTruthy();
+    const body = (await response.json()) as { code?: string; message?: string };
+    expect(body.code).toBe('INVALID_USERNAME');
+  });
+
+  test('POST /api/auth/sign-in/email rejects untrusted origin and sets X-Request-Id', async () => {
+    const response = await app.handle(
+      new Request('http://localhost:3000/api/auth/sign-in/email', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          origin: 'https://evil.example',
+          'x-forwarded-for': '198.51.100.3',
+        },
+        body: JSON.stringify({ email: 'alice@example.test', password: 'password123' }),
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get('x-request-id')).toBeTruthy();
+    const body = (await response.json()) as { code?: string; message?: string };
+    expect(body.code).toBe('INVALID_ORIGIN');
+  });
+
+  test('POST /api/auth/sign-in/email rate limits repeated attempts', async () => {
+    let lastResponse: Response | undefined;
+
+    for (let attempt = 1; attempt <= SIGN_IN_RATE_LIMIT_MAX_ATTEMPTS + 1; attempt += 1) {
+      lastResponse = await app.handle(
+        new Request('http://localhost/api/auth/sign-in/email', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-forwarded-for': '198.51.100.4',
+          },
+          body: JSON.stringify({ email: 'not-an-email', password: 'password123' }),
+        }),
+      );
+    }
+
+    expect(lastResponse?.status).toBe(429);
+    expect(lastResponse?.headers.get('x-request-id')).toBeTruthy();
+    expect(lastResponse?.headers.get('x-retry-after')).toBeTruthy();
+  });
+
+  test('POST /api/auth/sign-in/username rate limits repeated attempts', async () => {
+    let lastResponse: Response | undefined;
+
+    for (let attempt = 1; attempt <= SIGN_IN_RATE_LIMIT_MAX_ATTEMPTS + 1; attempt += 1) {
+      lastResponse = await app.handle(
+        new Request('http://localhost/api/auth/sign-in/username', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-forwarded-for': '198.51.100.5',
+          },
+          body: JSON.stringify({ username: 'Alice', password: 'password123' }),
+        }),
+      );
+    }
+
+    expect(lastResponse?.status).toBe(429);
+    expect(lastResponse?.headers.get('x-request-id')).toBeTruthy();
+    expect(lastResponse?.headers.get('x-retry-after')).toBeTruthy();
   });
 });
