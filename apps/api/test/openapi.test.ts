@@ -28,6 +28,7 @@ describe('OpenAPI specification', () => {
     const tagNames = spec.tags.map((tag) => tag.name);
     for (const expectedTag of [
       'Health',
+      'Auth',
       'Settings',
       'Account',
       'Presets',
@@ -45,6 +46,15 @@ describe('OpenAPI specification', () => {
     const paths = Object.keys(spec.paths);
     for (const expectedPath of [
       '/api/health',
+      '/api/auth/sign-up/email',
+      '/api/auth/sign-in/email',
+      '/api/auth/sign-in/username',
+      '/api/auth/sign-out',
+      '/api/auth/get-session',
+      '/api/auth/verify-email',
+      '/api/auth/request-password-reset',
+      '/api/auth/reset-password',
+      '/api/auth/change-password',
       '/api/settings/',
       '/api/account/email-change',
       '/api/account/deletion-preview',

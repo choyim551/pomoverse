@@ -5,6 +5,7 @@ import type { Logger } from 'pino';
 import { ApiError, buildErrorResponse } from './lib/errors.ts';
 import { createLogger } from './lib/logger.ts';
 import { accountRoutes } from './modules/account/routes.ts';
+import { authOpenApi } from './modules/auth/openapi.ts';
 import { labelsRoutes } from './modules/labels/routes.ts';
 import { presetsRoutes } from './modules/presets/routes.ts';
 import { rewardsRoutes } from './modules/rewards/routes.ts';
@@ -46,6 +47,10 @@ export function createApp(options: CreateAppOptions = {}) {
           },
           tags: [
             { name: 'Health', description: 'Service health check' },
+            {
+              name: 'Auth',
+              description: 'Better Auth registration, login, verification, and password reset',
+            },
             { name: 'Settings', description: 'User preferences and theme' },
             { name: 'Account', description: 'Email change and 30-day pending deletion' },
             { name: 'Presets', description: 'Built-in Pomodoro Classic and custom presets' },
@@ -57,7 +62,9 @@ export function createApp(options: CreateAppOptions = {}) {
             { name: 'Rewards', description: 'XP, levels, and coins' },
             { name: 'Stats', description: 'Dashboard summaries, charts, and heatmap' },
           ],
+          paths: authOpenApi.paths as never,
           components: {
+            schemas: authOpenApi.schemas as never,
             securitySchemes: {
               sessionCookie: {
                 type: 'apiKey',
