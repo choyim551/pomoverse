@@ -1,0 +1,39 @@
+{
+  "name": "@pomoverse/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#lib": "./src/lib/index.ts",
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@elysiajs/eden": "1.4.9",
+    "@lucide/svelte": "1.96.0",
+    "@pomoverse/shared": "workspace:*",
+    "bits-ui": "2.24.3",
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.7.3",
+    "tailwind-variants": "4.2.1"
+  },
+  "devDependencies": {
+    "@pomoverse/api": "workspace:*",
+    "@sveltejs/adapter-static": "4.0.2",
+    "@sveltejs/kit": "3.7.0",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@tailwindcss/vite": "4.3.5",
+    "shadcn-svelte": "1.8.2",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.6"
+  }
+}

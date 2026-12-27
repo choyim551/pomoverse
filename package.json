@@ -1,0 +1,34 @@
+{
+  "name": "pomoverse",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --parallel --filter '@pomoverse/api' --filter '@pomoverse/web' dev",
+    "dev:api": "bun run --filter '@pomoverse/api' dev",
+    "dev:web": "bun run --filter '@pomoverse/web' dev",
+    "build": "bun run --filter '@pomoverse/web' build",
+    "test": "bun test",
+    "check": "bun run --filter '@pomoverse/shared' check && bun run --filter '@pomoverse/api' check && bun run --filter '@pomoverse/web' check",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "db:generate": "bun run --filter '@pomoverse/api' db:generate",
+    "db:migrate": "bun run --filter '@pomoverse/api' db:migrate"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/bun": "1.5.0",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-svelte": "3.24.1",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-svelte": "4.2.0",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+bun.lock
+build/
+.svelte-kit/
+dist/
+coverage/
+docs/
+AGENTS.md
+apps/api/drizzle/
