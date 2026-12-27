@@ -21,6 +21,11 @@ export interface CreateAuthOptions {
   secret?: string;
   baseURL?: string;
   trustedOrigins?: string[];
+  sendVerificationEmail?: (params: {
+    user: { email: string; name: string };
+    url: string;
+    token: string;
+  }) => Promise<void>;
 }
 
 export function createAuth(db: Database, options: CreateAuthOptions = {}) {
@@ -38,6 +43,14 @@ export function createAuth(db: Database, options: CreateAuthOptions = {}) {
     },
     emailVerification: {
       expiresIn: EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
+      sendOnSignIn: true,
+      ...(options.sendVerificationEmail
+        ? {
+            sendVerificationEmail: async ({ user, url, token }) => {
+              await options.sendVerificationEmail?.({ user, url, token });
+            },
+          }
+        : {}),
     },
     session: {
       expiresIn: SESSION_EXPIRES_IN_SECONDS,

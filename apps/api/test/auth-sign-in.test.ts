@@ -57,6 +57,8 @@ describe('sign-in endpoints (PostgreSQL integration)', () => {
   let auth: Auth;
   let app: ReturnType<typeof createApp>;
   let passwordHash: string;
+  const sentVerificationEmails: Array<{ email: string; name: string; url: string; token: string }> =
+    [];
 
   beforeAll(async () => {
     const connection = createDatabase(testDatabaseUrl);
@@ -68,6 +70,14 @@ describe('sign-in endpoints (PostgreSQL integration)', () => {
       secret: TEST_SECRET,
       baseURL: TEST_BASE_URL,
       trustedOrigins: [TEST_WEB_ORIGIN],
+      sendVerificationEmail: async ({ user: targetUser, url, token }) => {
+        sentVerificationEmails.push({
+          email: targetUser.email,
+          name: targetUser.name,
+          url,
+          token,
+        });
+      },
     });
     app = createApp({ auth });
 
@@ -237,8 +247,9 @@ describe('sign-in endpoints (PostgreSQL integration)', () => {
     }
   });
 
-  test('blocks unverified email accounts with 403 EMAIL_NOT_VERIFIED on both sign-in endpoints', async () => {
+  test('blocks unverified email accounts with 403 EMAIL_NOT_VERIFIED and sends verification email on sign-in', async () => {
     const seeded = await seedUser({ emailVerified: false });
+    const countBefore = sentVerificationEmails.length;
 
     try {
       const emailRes = await postJson(
@@ -261,6 +272,34 @@ describe('sign-in endpoints (PostgreSQL integration)', () => {
 
       const sessions = await db.select().from(session).where(eq(session.userId, seeded.id));
       expect(sessions).toHaveLength(0);
+
+      const newEmails = sentVerificationEmails
+        .slice(countBefore)
+        .filter((entry) => entry.email === seeded.email);
+      expect(newEmails.length).toBeGreaterThanOrEqual(1);
+      const latest = newEmails.at(-1);
+      expect(latest?.url).toContain('/api/auth/verify-email?token=');
+      expect(typeof latest?.token).toBe('string');
+
+      const verifyRes = await app.handle(
+        new Request(
+          `${TEST_BASE_URL}/api/auth/verify-email?token=${encodeURIComponent(latest?.token ?? '')}`,
+          {
+            method: 'GET',
+            headers: { origin: TEST_WEB_ORIGIN },
+          },
+        ),
+      );
+      expect(verifyRes.status).toBe(200);
+
+      const verifiedSignIn = await postJson(
+        app,
+        '/api/auth/sign-in/email',
+        { email: seeded.email, password: TEST_PASSWORD },
+        uniqueClientIp(),
+      );
+      expect(verifiedSignIn.status).toBe(200);
+      expectSessionCookie(verifiedSignIn);
     } finally {
       await cleanupUser(seeded.id);
     }

@@ -4,8 +4,9 @@ import type { Auth } from './auth.ts';
 export function createAuthRoutes(authInstance: Auth, getRequestId: (request: Request) => string) {
   return new Elysia({ name: 'auth-routes', prefix: '/auth' }).all(
     '/*',
-    async ({ request }) => {
+    async ({ request, set }) => {
       const response = await authInstance.handler(request);
+      set.status = response.status;
       const headers = new Headers(response.headers);
       headers.set('x-request-id', getRequestId(request));
 

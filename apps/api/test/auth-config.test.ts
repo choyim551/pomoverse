@@ -48,6 +48,7 @@ describe('auth configuration for sign-in', () => {
     expect(ctx.options.emailAndPassword?.requireEmailVerification).toBe(true);
     expect(ctx.options.emailVerification?.expiresIn).toBe(EMAIL_VERIFICATION_EXPIRES_IN_SECONDS);
     expect(ctx.options.emailVerification?.expiresIn).toBe(60 * 30);
+    expect(ctx.options.emailVerification?.sendOnSignIn).toBe(true);
     expect(ctx.rateLimit.enabled).toBe(true);
     expect(ctx.rateLimit.customRules?.['/sign-in/email']).toEqual({
       window: SIGN_IN_RATE_LIMIT_WINDOW_SECONDS,
