@@ -19,6 +19,14 @@ export class ApiError extends Error {
   }
 }
 
+export function notImplemented(endpoint: string): never {
+  throw new ApiError({
+    status: 501,
+    code: 'NOT_IMPLEMENTED',
+    message: `${endpoint} is specified in OpenAPI but not implemented yet.`,
+  });
+}
+
 export function buildErrorResponse(
   code: string,
   message: string,

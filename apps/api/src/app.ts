@@ -4,6 +4,17 @@ import { Elysia, t } from 'elysia';
 import type { Logger } from 'pino';
 import { ApiError, buildErrorResponse } from './lib/errors.ts';
 import { createLogger } from './lib/logger.ts';
+import { accountRoutes } from './modules/account/routes.ts';
+import { authOpenApi } from './modules/auth/openapi.ts';
+import { labelsRoutes } from './modules/labels/routes.ts';
+import { presetsRoutes } from './modules/presets/routes.ts';
+import { rewardsRoutes } from './modules/rewards/routes.ts';
+import { sessionsRoutes } from './modules/sessions/routes.ts';
+import { settingsRoutes } from './modules/settings/routes.ts';
+import { statsRoutes } from './modules/stats/routes.ts';
+import { streaksRoutes } from './modules/streaks/routes.ts';
+import { tasksRoutes } from './modules/tasks/routes.ts';
+import { timerRoutes } from './modules/timer/routes.ts';
 
 export interface CreateAppOptions {
   logger?: Logger;
@@ -30,7 +41,38 @@ export function createApp(options: CreateAppOptions = {}) {
         documentation: {
           info: {
             title: `${APP_NAME} API`,
-            version: '0.0.0',
+            version: '0.1.0',
+            description:
+              'Pomoverse REST API. Authentication endpoints (/api/auth/*) are managed by Better Auth.',
+          },
+          tags: [
+            { name: 'Health', description: 'Service health check' },
+            {
+              name: 'Auth',
+              description: 'Better Auth registration, login, verification, and password reset',
+            },
+            { name: 'Settings', description: 'User preferences and theme' },
+            { name: 'Account', description: 'Email change and 30-day pending deletion' },
+            { name: 'Presets', description: 'Built-in Pomodoro Classic and custom presets' },
+            { name: 'Labels', description: 'Focus labels and colors' },
+            { name: 'Tasks', description: 'Task list attached to focus sessions' },
+            { name: 'Timer', description: 'Server-authoritative timer state machine' },
+            { name: 'Sessions', description: 'Paginated focus and break session history' },
+            { name: 'Streaks', description: 'Daily streaks and weekly freezes' },
+            { name: 'Rewards', description: 'XP, levels, and coins' },
+            { name: 'Stats', description: 'Dashboard summaries, charts, and heatmap' },
+          ],
+          paths: authOpenApi.paths as never,
+          components: {
+            schemas: authOpenApi.schemas as never,
+            securitySchemes: {
+              sessionCookie: {
+                type: 'apiKey',
+                in: 'cookie',
+                name: 'better-auth.session_token',
+                description: 'Better Auth HTTP-only session cookie',
+              },
+            },
           },
         },
       }),
@@ -93,6 +135,10 @@ export function createApp(options: CreateAppOptions = {}) {
         timestamp: new Date().toISOString(),
       }),
       {
+        detail: {
+          tags: ['Health'],
+          summary: 'Health check',
+        },
         response: {
           200: t.Object({
             status: t.Literal('ok'),
@@ -101,7 +147,17 @@ export function createApp(options: CreateAppOptions = {}) {
           }),
         },
       },
-    );
+    )
+    .use(settingsRoutes)
+    .use(accountRoutes)
+    .use(presetsRoutes)
+    .use(labelsRoutes)
+    .use(tasksRoutes)
+    .use(timerRoutes)
+    .use(sessionsRoutes)
+    .use(streaksRoutes)
+    .use(rewardsRoutes)
+    .use(statsRoutes);
 }
 
 export type App = ReturnType<typeof createApp>;
