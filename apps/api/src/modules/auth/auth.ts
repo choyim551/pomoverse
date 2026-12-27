@@ -1,5 +1,6 @@
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { betterAuth } from 'better-auth';
+import { openAPI } from 'better-auth/plugins/open-api';
 import { username } from 'better-auth/plugins/username';
 import { createDatabase, type Database } from '../../db/client.ts';
 
@@ -48,6 +49,9 @@ export function createAuth(db: Database, options: CreateAuthOptions = {}) {
         usernameNormalization: false,
         usernameValidator: isValidUsername,
         immutableUsername: true,
+      }),
+      openAPI({
+        disableDefaultReference: true,
       }),
     ],
   });
