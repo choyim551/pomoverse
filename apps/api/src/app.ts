@@ -4,7 +4,8 @@ import { Elysia, t } from 'elysia';
 import type { Logger } from 'pino';
 import { ApiError, buildErrorResponse } from './lib/errors.ts';
 import { createLogger } from './lib/logger.ts';
-import { accountRoutes } from './modules/account/routes.ts';
+import { createAccountRoutes } from './modules/account/routes.ts';
+import type { AccountService } from './modules/account/service.ts';
 import { auth, type Auth } from './modules/auth/auth.ts';
 import { createAuthGuard } from './modules/auth/middleware.ts';
 import { authOpenApi } from './modules/auth/openapi.ts';
@@ -22,6 +23,7 @@ import { timerRoutes } from './modules/timer/routes.ts';
 export interface CreateAppOptions {
   logger?: Logger;
   auth?: Auth;
+  accountService?: AccountService;
 }
 
 const REQUEST_START_TIME = new WeakMap<Request, number>();
@@ -158,7 +160,7 @@ export function createApp(options: CreateAppOptions = {}) {
     .use(createAuthRoutes(authInstance, getRequestId))
     .use(createAuthGuard(authInstance))
     .use(settingsRoutes)
-    .use(accountRoutes)
+    .use(createAccountRoutes(options.accountService))
     .use(presetsRoutes)
     .use(labelsRoutes)
     .use(tasksRoutes)

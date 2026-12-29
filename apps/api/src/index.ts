@@ -1,8 +1,10 @@
 import { createApp } from './app.ts';
 import { loadEnv } from './config/env.ts';
 import { createDatabase } from './db/client.ts';
+import { startAccountPurgeJob } from './jobs/purge-deleted-accounts.ts';
 import { createLogger } from './lib/logger.ts';
 import { createMailer } from './lib/mailer.ts';
+import { createAccountService } from './modules/account/service.ts';
 import {
   EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
   PASSWORD_RESET_EXPIRES_IN_SECONDS,
@@ -38,8 +40,15 @@ const auth = createAuth(db, {
     });
   },
 });
+const accountService = createAccountService({
+  db,
+  auth,
+  mailer,
+});
 
-const app = createApp({ logger, auth }).listen(env.API_PORT);
+startAccountPurgeJob(db, logger);
+
+const app = createApp({ logger, auth, accountService }).listen(env.API_PORT);
 
 logger.info(
   {
