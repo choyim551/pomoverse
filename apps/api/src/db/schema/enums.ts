@@ -1,3 +1,4 @@
+// PostgreSQL enum types shared across Pomoverse user data, timer, and history tables.
 import { pgEnum } from 'drizzle-orm/pg-core';
 
 export const themeEnum = pgEnum('theme', ['light', 'dark', 'system']);

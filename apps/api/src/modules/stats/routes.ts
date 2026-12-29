@@ -13,6 +13,7 @@ import {
   StatsSummaryResponseSchema,
 } from './schema.ts';
 
+// Dashboard analytics routes: summaries, time series, breakdowns, heatmap, and productive times (FR-011, FR-012).
 export const statsRoutes = new Elysia({ prefix: '/stats', tags: ['Stats'] })
   .get('/summary', () => notImplemented('GET /api/stats/summary'), {
     response: {

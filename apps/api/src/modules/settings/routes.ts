@@ -3,6 +3,7 @@ import { notImplemented } from '../../lib/errors.ts';
 import { CommonErrorResponses } from '../../lib/schemas.ts';
 import { UpdateSettingsBodySchema, UserSettingsSchema } from './schema.ts';
 
+// User preferences and theme settings routes (FR-014, FR-015).
 export const settingsRoutes = new Elysia({ prefix: '/settings', tags: ['Settings'] })
   .get('/', () => notImplemented('GET /api/settings'), {
     response: {

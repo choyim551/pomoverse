@@ -1,3 +1,4 @@
+// Shared application constants and standard API error envelope types.
 export const APP_NAME = 'Pomoverse';
 
 export interface ApiErrorBody {

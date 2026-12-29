@@ -202,4 +202,35 @@ describe('mounted sign-in routes (request guards)', () => {
     const body = (await response.json()) as { code?: string };
     expect(body.code).toBe('INVALID_USERNAME');
   });
+
+  test('GET /api/auth/get-session returns null with no-store header when unauthenticated', async () => {
+    const response = await app.handle(
+      new Request('http://localhost/api/auth/get-session', {
+        method: 'GET',
+        headers: { 'x-forwarded-for': '198.51.100.8' },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('x-request-id')).toBeTruthy();
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toBeNull();
+  });
+
+  test('POST /api/auth/sign-out succeeds cleanly when no session cookie is present', async () => {
+    const response = await app.handle(
+      new Request('http://localhost/api/auth/sign-out', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-forwarded-for': '198.51.100.9',
+        },
+        body: JSON.stringify({}),
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('x-request-id')).toBeTruthy();
+    expect(await response.json()).toEqual({ success: true });
+  });
 });

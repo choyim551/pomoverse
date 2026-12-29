@@ -5,6 +5,7 @@ import { createLogger } from './lib/logger.ts';
 import { createMailer } from './lib/mailer.ts';
 import { EMAIL_VERIFICATION_EXPIRES_IN_SECONDS, createAuth } from './modules/auth/auth.ts';
 
+// Bootstraps validated env, logger, SMTP mailer, database, Better Auth, and HTTP server.
 const env = loadEnv();
 const logger = createLogger({
   level: env.LOG_LEVEL,

@@ -7,6 +7,7 @@ import {
   RewardsSummaryResponseSchema,
 } from './schema.ts';
 
+// XP, level progress, coin summary, and level-up history routes (FR-007 to FR-009, FR-013).
 export const rewardsRoutes = new Elysia({ prefix: '/rewards', tags: ['Rewards'] })
   .get('/summary', () => notImplemented('GET /api/rewards/summary'), {
     response: {

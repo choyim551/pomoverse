@@ -1,3 +1,4 @@
+// User-owned configuration and master data tables (presets, settings, labels, tasks).
 import { sql } from 'drizzle-orm';
 import {
   boolean,

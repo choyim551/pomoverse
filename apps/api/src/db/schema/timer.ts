@@ -1,3 +1,4 @@
+// Active server-authoritative timer state and attached task join tables.
 import { sql } from 'drizzle-orm';
 import {
   boolean,

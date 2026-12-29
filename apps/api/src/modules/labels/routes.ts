@@ -8,6 +8,7 @@ import {
   UpdateLabelBodySchema,
 } from './schema.ts';
 
+// Focus label CRUD routes scoped to the authenticated user (FR-016).
 export const labelsRoutes = new Elysia({ prefix: '/labels', tags: ['Labels'] })
   .get('/', () => notImplemented('GET /api/labels'), {
     response: {

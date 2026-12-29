@@ -89,6 +89,7 @@ Ask one focused question and explain what it affects. For other minor details, c
 - Pin exact dependency versions and commit the lockfile. For versions marked TBD, check compatibility at setup and report what you pinned.
 - Reuse existing code before adding new abstractions.
 - Keep changes focused on the task. No unrelated refactoring.
+- Add brief, professional English comments only on major functions, modules, or task-relevant sections explaining what they are and what they do; avoid overly granular line-by-line comments.
 
 ### Versions that are easy to get wrong
 
