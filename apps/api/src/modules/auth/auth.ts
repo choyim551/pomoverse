@@ -11,6 +11,7 @@ export const MIN_PASSWORD_LENGTH = 8;
 export const SESSION_EXPIRES_IN_SECONDS = 60 * 60 * 24 * 30;
 export const SESSION_UPDATE_AGE_SECONDS = 60 * 15;
 export const EMAIL_VERIFICATION_EXPIRES_IN_SECONDS = 60 * 30;
+export const PASSWORD_RESET_EXPIRES_IN_SECONDS = 60 * 5;
 export const SIGN_IN_RATE_LIMIT_WINDOW_SECONDS = 60;
 export const SIGN_IN_RATE_LIMIT_MAX_ATTEMPTS = 5;
 
@@ -24,6 +25,11 @@ export interface CreateAuthOptions {
   baseURL?: string;
   trustedOrigins?: string[];
   sendVerificationEmail?: (params: {
+    user: { email: string; name: string };
+    url: string;
+    token: string;
+  }) => Promise<void>;
+  sendResetPassword?: (params: {
     user: { email: string; name: string };
     url: string;
     token: string;
@@ -44,6 +50,15 @@ export function createAuth(db: Database, options: CreateAuthOptions = {}) {
       autoSignIn: false,
       minPasswordLength: MIN_PASSWORD_LENGTH,
       requireEmailVerification: true,
+      resetPasswordTokenExpiresIn: PASSWORD_RESET_EXPIRES_IN_SECONDS,
+      revokeSessionsOnPasswordReset: true,
+      ...(options.sendResetPassword
+        ? {
+            sendResetPassword: async ({ user, url, token }) => {
+              await options.sendResetPassword?.({ user, url, token });
+            },
+          }
+        : {}),
     },
     emailVerification: {
       expiresIn: EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
@@ -75,9 +90,14 @@ export function createAuth(db: Database, options: CreateAuthOptions = {}) {
         },
       },
     },
-    // Enforces required username and rejects duplicate email/username with 409 conflicts on sign-up.
+    // Enforces sign-up rules and always revokes other sessions on password change (FR-001, FR-019).
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === '/change-password' && ctx.body && typeof ctx.body === 'object') {
+          (ctx.body as { revokeOtherSessions?: boolean }).revokeOtherSessions = true;
+          return;
+        }
+
         if (ctx.path !== '/sign-up/email') return;
         const body = ctx.body as { username?: unknown; email?: unknown } | undefined;
         const rawUsername = body?.username;
