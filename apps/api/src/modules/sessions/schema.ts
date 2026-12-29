@@ -13,22 +13,20 @@ import {
   UuidSchema,
 } from '../../lib/schemas.ts';
 
-export const SessionListQuerySchema = t.Intersect([
-  PaginationQuerySchema,
-  t.Object({
-    from: t.Optional(LocalDateSchema),
-    to: t.Optional(LocalDateSchema),
-    mode: t.Optional(TimerModeSchema),
-    phase: t.Optional(TimerPhaseSchema),
-    outcome: t.Optional(SessionOutcomeSchema),
-    labelId: t.Optional(
-      t.Union([UuidSchema, t.Literal('none')], {
-        description: 'Label UUID or "none" for sessions without a label',
-      }),
-    ),
-    presetName: t.Optional(t.String({ minLength: 1, maxLength: 50 })),
-  }),
-]);
+export const SessionListQuerySchema = t.Object({
+  ...PaginationQuerySchema.properties,
+  from: t.Optional(LocalDateSchema),
+  to: t.Optional(LocalDateSchema),
+  mode: t.Optional(TimerModeSchema),
+  phase: t.Optional(TimerPhaseSchema),
+  outcome: t.Optional(SessionOutcomeSchema),
+  labelId: t.Optional(
+    t.Union([UuidSchema, t.Literal('none')], {
+      description: 'Label UUID or "none" for sessions without a label',
+    }),
+  ),
+  presetName: t.Optional(t.String({ minLength: 1, maxLength: 50 })),
+});
 
 export const SessionSummarySchema = t.Object({
   id: UuidSchema,
@@ -55,22 +53,20 @@ export const SessionListResponseSchema = t.Object({
   pagination: PaginationMetaSchema,
 });
 
-export const SessionDetailResponseSchema = t.Intersect([
-  SessionSummarySchema,
-  t.Object({
-    tasks: t.Array(
-      t.Object({
-        id: UuidSchema,
-        title: t.String({ maxLength: 200 }),
-        completedAt: t.Nullable(IsoTimestampSchema),
-      }),
-    ),
-    levelUps: t.Array(
-      t.Object({
-        id: UuidSchema,
-        level: t.Integer({ minimum: 2 }),
-        reachedAt: IsoTimestampSchema,
-      }),
-    ),
-  }),
-]);
+export const SessionDetailResponseSchema = t.Object({
+  ...SessionSummarySchema.properties,
+  tasks: t.Array(
+    t.Object({
+      id: UuidSchema,
+      title: t.String({ maxLength: 200 }),
+      completedAt: t.Nullable(IsoTimestampSchema),
+    }),
+  ),
+  levelUps: t.Array(
+    t.Object({
+      id: UuidSchema,
+      level: t.Integer({ minimum: 2 }),
+      reachedAt: IsoTimestampSchema,
+    }),
+  ),
+});

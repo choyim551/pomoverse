@@ -13,7 +13,9 @@ import {
 import { createLabelsService } from './modules/labels/service.ts';
 import { createPresetsService } from './modules/presets/service.ts';
 import { createRewardsService } from './modules/rewards/service.ts';
+import { createSessionsService } from './modules/sessions/service.ts';
 import { createSettingsService } from './modules/settings/service.ts';
+import { createStatsService } from './modules/stats/service.ts';
 import { createStreaksService } from './modules/streaks/service.ts';
 import { createTasksService } from './modules/tasks/service.ts';
 import { createTimerService } from './modules/timer/service.ts';
@@ -57,8 +59,10 @@ const presetsService = createPresetsService(db);
 const labelsService = createLabelsService(db);
 const tasksService = createTasksService(db);
 const timerService = createTimerService(db);
+const sessionsService = createSessionsService(db);
 const rewardsService = createRewardsService(db);
 const streaksService = createStreaksService(db);
+const statsService = createStatsService(db);
 
 startAccountPurgeJob(db, logger);
 
@@ -71,8 +75,10 @@ const app = createApp({
   labelsService,
   tasksService,
   timerService,
+  sessionsService,
   rewardsService,
   streaksService,
+  statsService,
 }).listen(env.API_PORT);
 
 logger.info(

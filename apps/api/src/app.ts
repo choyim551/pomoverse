@@ -16,10 +16,12 @@ import { createPresetsRoutes } from './modules/presets/routes.ts';
 import type { PresetsService } from './modules/presets/service.ts';
 import { createRewardsRoutes } from './modules/rewards/routes.ts';
 import type { RewardsService } from './modules/rewards/service.ts';
-import { sessionsRoutes } from './modules/sessions/routes.ts';
+import { createSessionsRoutes } from './modules/sessions/routes.ts';
+import type { SessionsService } from './modules/sessions/service.ts';
 import { createSettingsRoutes } from './modules/settings/routes.ts';
 import type { SettingsService } from './modules/settings/service.ts';
-import { statsRoutes } from './modules/stats/routes.ts';
+import { createStatsRoutes } from './modules/stats/routes.ts';
+import type { StatsService } from './modules/stats/service.ts';
 import { createStreaksRoutes } from './modules/streaks/routes.ts';
 import type { StreaksService } from './modules/streaks/service.ts';
 import { createTasksRoutes } from './modules/tasks/routes.ts';
@@ -36,8 +38,10 @@ export interface CreateAppOptions {
   labelsService?: LabelsService;
   tasksService?: TasksService;
   timerService?: TimerService;
+  sessionsService?: SessionsService;
   rewardsService?: RewardsService;
   streaksService?: StreaksService;
+  statsService?: StatsService;
 }
 
 const REQUEST_START_TIME = new WeakMap<Request, number>();
@@ -179,10 +183,10 @@ export function createApp(options: CreateAppOptions = {}) {
     .use(createLabelsRoutes(options.labelsService))
     .use(createTasksRoutes(options.tasksService))
     .use(createTimerRoutes(options.timerService))
-    .use(sessionsRoutes)
+    .use(createSessionsRoutes(options.sessionsService))
     .use(createStreaksRoutes(options.streaksService))
     .use(createRewardsRoutes(options.rewardsService))
-    .use(statsRoutes);
+    .use(createStatsRoutes(options.statsService));
 }
 
 export type App = ReturnType<typeof createApp>;
