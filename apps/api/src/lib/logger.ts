@@ -5,6 +5,7 @@ export interface CreateLoggerOptions {
   pretty?: boolean;
 }
 
+// Creates a Pino logger configured to redact sensitive auth and credential fields.
 export function createLogger(options: CreateLoggerOptions = {}): Logger {
   const level = options.level ?? 'info';
   const pretty = options.pretty ?? false;
@@ -44,6 +45,7 @@ export function createLogger(options: CreateLoggerOptions = {}): Logger {
   });
 }
 
+// Masks the local part of an email address before writing it to logs.
 export function maskEmail(email: string): string {
   const atIndex = email.indexOf('@');
   if (atIndex <= 0) return '***';

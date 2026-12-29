@@ -1,6 +1,7 @@
 import { Elysia } from 'elysia';
 import type { Auth } from './auth.ts';
 
+// Mounts Better Auth HTTP handlers under /api/auth while preserving cookies, status codes, and X-Request-Id.
 export function createAuthRoutes(authInstance: Auth, getRequestId: (request: Request) => string) {
   return new Elysia({ name: 'auth-routes', prefix: '/auth' }).all(
     '/*',

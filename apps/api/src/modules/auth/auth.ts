@@ -14,6 +14,7 @@ export const EMAIL_VERIFICATION_EXPIRES_IN_SECONDS = 60 * 30;
 export const SIGN_IN_RATE_LIMIT_WINDOW_SECONDS = 60;
 export const SIGN_IN_RATE_LIMIT_MAX_ATTEMPTS = 5;
 
+// Validates lowercase usernames containing letters, digits, underscores, or dots (min 3 chars).
 export function isValidUsername(value: string): boolean {
   return value.length >= USERNAME_MIN_LENGTH && USERNAME_PATTERN.test(value);
 }
@@ -29,6 +30,7 @@ export interface CreateAuthOptions {
   }) => Promise<void>;
 }
 
+// Configures Better Auth with Pomoverse session, verification, rate-limit, and sign-up/sign-in rules.
 export function createAuth(db: Database, options: CreateAuthOptions = {}) {
   return betterAuth({
     database: drizzleAdapter(db, {
@@ -73,6 +75,7 @@ export function createAuth(db: Database, options: CreateAuthOptions = {}) {
         },
       },
     },
+    // Enforces required username and rejects duplicate email/username with 409 conflicts on sign-up.
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path !== '/sign-up/email') return;
@@ -111,6 +114,7 @@ export function createAuth(db: Database, options: CreateAuthOptions = {}) {
         }
       }),
     },
+    // Blocks session creation for accounts scheduled for deletion (FR-020).
     databaseHooks: {
       session: {
         create: {

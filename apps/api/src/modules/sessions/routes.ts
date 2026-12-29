@@ -7,6 +7,7 @@ import {
   SessionListResponseSchema,
 } from './schema.ts';
 
+// Paginated focus/break session history and detail routes (FR-012).
 export const sessionsRoutes = new Elysia({ prefix: '/sessions', tags: ['Sessions'] })
   .get('/', () => notImplemented('GET /api/sessions'), {
     query: SessionListQuerySchema,

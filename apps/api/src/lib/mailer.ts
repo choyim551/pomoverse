@@ -14,6 +14,7 @@ export interface Mailer {
   sendVerificationEmail(input: SendVerificationEmailInput): Promise<void>;
 }
 
+// Creates an SMTP mailer via Nodemailer for transactional auth emails without logging tokens.
 export function createMailer(
   config: Pick<
     Env,
@@ -65,6 +66,7 @@ export function createMailer(
   };
 }
 
+// Escapes user-provided strings before interpolating them into HTML email templates.
 function escapeHtml(value: string): string {
   return value
     .replaceAll('&', '&amp;')

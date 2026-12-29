@@ -11,6 +11,7 @@ import {
   RestoreAccountResponseSchema,
 } from './schema.ts';
 
+// Account management routes (email change, deletion preview/request, and grace-period restore).
 export const accountRoutes = new Elysia({ prefix: '/account', tags: ['Account'] })
   .post('/email-change', () => notImplemented('POST /api/account/email-change'), {
     body: EmailChangeBodySchema,

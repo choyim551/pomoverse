@@ -3,6 +3,7 @@ import { notImplemented } from '../../lib/errors.ts';
 import { CommonErrorResponses } from '../../lib/schemas.ts';
 import { StreaksResponseSchema } from './schema.ts';
 
+// Daily streak and weekly freeze allowance route evaluated in the user's IANA time zone (FR-010).
 export const streaksRoutes = new Elysia({ prefix: '/streaks', tags: ['Streaks'] }).get(
   '/',
   () => notImplemented('GET /api/streaks'),

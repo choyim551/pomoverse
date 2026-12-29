@@ -26,6 +26,7 @@ export interface CreateAppOptions {
 const REQUEST_START_TIME = new WeakMap<Request, number>();
 const REQUEST_IDS = new WeakMap<Request, string>();
 
+// Retrieves or assigns a per-request correlation ID stored for headers and logs.
 function getRequestId(request: Request): string {
   const existing = REQUEST_IDS.get(request);
   if (existing) return existing;
@@ -34,6 +35,7 @@ function getRequestId(request: Request): string {
   return id;
 }
 
+// Composes the Elysia API application with OpenAPI docs, logging, error mapping, and module routes.
 export function createApp(options: CreateAppOptions = {}) {
   const logger = options.logger ?? createLogger({ level: 'silent' });
   const authInstance = options.auth ?? auth;

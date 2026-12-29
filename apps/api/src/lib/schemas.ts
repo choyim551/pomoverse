@@ -1,3 +1,4 @@
+// Shared Elysia validation and OpenAPI response schemas used across API modules.
 import { t } from 'elysia';
 
 export const UuidSchema = t.String({

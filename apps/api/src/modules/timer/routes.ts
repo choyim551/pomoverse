@@ -13,6 +13,7 @@ const TimerActionErrors = {
   409: ErrorResponseSchema,
 } as const;
 
+// Server-authoritative timer state machine and action routes (FR-003 to FR-006, FR-017).
 export const timerRoutes = new Elysia({ prefix: '/timer', tags: ['Timer'] })
   .get('/', () => notImplemented('GET /api/timer'), {
     response: {

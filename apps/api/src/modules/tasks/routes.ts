@@ -9,6 +9,7 @@ import {
   UpdateTaskBodySchema,
 } from './schema.ts';
 
+// User task list CRUD and soft-delete routes (FR-017).
 export const tasksRoutes = new Elysia({ prefix: '/tasks', tags: ['Tasks'] })
   .get('/', () => notImplemented('GET /api/tasks'), {
     query: TaskListQuerySchema,

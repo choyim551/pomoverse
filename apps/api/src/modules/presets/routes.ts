@@ -8,6 +8,7 @@ import {
   UpdatePresetBodySchema,
 } from './schema.ts';
 
+// Built-in and custom Pomodoro preset routes scoped to the authenticated user (FR-015).
 export const presetsRoutes = new Elysia({ prefix: '/presets', tags: ['Presets'] })
   .get('/', () => notImplemented('GET /api/presets'), {
     response: {

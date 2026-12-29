@@ -53,6 +53,7 @@ function parseUrl(source: Record<string, string | undefined>, key: string): stri
   return value;
 }
 
+// Parses and validates required server, database, auth, and SMTP environment variables at startup.
 export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
   const nodeEnv = source.NODE_ENV?.trim() || 'development';
   if (!VALID_NODE_ENVS.has(nodeEnv)) {

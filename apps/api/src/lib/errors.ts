@@ -1,5 +1,6 @@
 import type { ApiErrorResponse } from '@pomoverse/shared';
 
+// Structured application error mapped to the standard HTTP error envelope.
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -19,6 +20,7 @@ export class ApiError extends Error {
   }
 }
 
+// Throws a 501 placeholder error for OpenAPI routes not yet implemented.
 export function notImplemented(endpoint: string): never {
   throw new ApiError({
     status: 501,
@@ -27,6 +29,7 @@ export function notImplemented(endpoint: string): never {
   });
 }
 
+// Formats API errors into the standard { error: { code, message, requestId, fields? } } payload.
 export function buildErrorResponse(
   code: string,
   message: string,

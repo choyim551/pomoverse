@@ -1,3 +1,4 @@
+// Historical tables for completed sessions, task links, rewards, level-ups, and streak freezes.
 import { sql } from 'drizzle-orm';
 import {
   check,

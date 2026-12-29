@@ -3,6 +3,7 @@ import { auth } from './auth.ts';
 type OpenApiOperation = Record<string, unknown> & { tags?: unknown };
 type OpenApiPathItem = Record<string, OpenApiOperation>;
 
+// Loads and normalizes Better Auth OpenAPI paths under /api/auth with the Auth tag.
 async function loadAuthOpenApi() {
   const schema = await auth.api.generateOpenAPISchema();
   const paths: Record<string, OpenApiPathItem> = {};
