@@ -1,5 +1,6 @@
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, betterAuth } from 'better-auth';
+import { createAuthMiddleware } from 'better-auth/api';
 import { openAPI } from 'better-auth/plugins/open-api';
 import { username } from 'better-auth/plugins/username';
 import { createDatabase, type Database } from '../../db/client.ts';
@@ -38,11 +39,13 @@ export function createAuth(db: Database, options: CreateAuthOptions = {}) {
     trustedOrigins: options.trustedOrigins,
     emailAndPassword: {
       enabled: true,
+      autoSignIn: false,
       minPasswordLength: MIN_PASSWORD_LENGTH,
       requireEmailVerification: true,
     },
     emailVerification: {
       expiresIn: EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
+      sendOnSignUp: true,
       sendOnSignIn: true,
       ...(options.sendVerificationEmail
         ? {
@@ -69,6 +72,44 @@ export function createAuth(db: Database, options: CreateAuthOptions = {}) {
           max: SIGN_IN_RATE_LIMIT_MAX_ATTEMPTS,
         },
       },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== '/sign-up/email') return;
+        const body = ctx.body as { username?: unknown; email?: unknown } | undefined;
+        const rawUsername = body?.username;
+        if (typeof rawUsername !== 'string' || rawUsername.trim().length === 0) {
+          throw new APIError('BAD_REQUEST', {
+            code: 'USERNAME_REQUIRED',
+            message: 'Username is required.',
+          });
+        }
+
+        const rawEmail = body?.email;
+        if (typeof rawEmail === 'string' && rawEmail.trim().length > 0) {
+          const existingByEmail = await ctx.context.adapter.findOne<{ id: string }>({
+            model: 'user',
+            where: [{ field: 'email', value: rawEmail.toLowerCase() }],
+          });
+          if (existingByEmail) {
+            throw new APIError('CONFLICT', {
+              code: 'EMAIL_ALREADY_EXISTS',
+              message: 'An account with this email already exists.',
+            });
+          }
+        }
+
+        const existingByUsername = await ctx.context.adapter.findOne<{ id: string }>({
+          model: 'user',
+          where: [{ field: 'username', value: rawUsername }],
+        });
+        if (existingByUsername) {
+          throw new APIError('CONFLICT', {
+            code: 'USERNAME_IS_ALREADY_TAKEN',
+            message: 'Username is already taken. Please try another.',
+          });
+        }
+      }),
     },
     databaseHooks: {
       session: {

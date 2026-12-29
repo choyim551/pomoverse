@@ -46,8 +46,10 @@ describe('auth configuration for sign-in', () => {
     expect(ctx.password.config.minPasswordLength).toBe(MIN_PASSWORD_LENGTH);
     expect(ctx.password.config.minPasswordLength).toBe(8);
     expect(ctx.options.emailAndPassword?.requireEmailVerification).toBe(true);
+    expect(ctx.options.emailAndPassword?.autoSignIn).toBe(false);
     expect(ctx.options.emailVerification?.expiresIn).toBe(EMAIL_VERIFICATION_EXPIRES_IN_SECONDS);
     expect(ctx.options.emailVerification?.expiresIn).toBe(60 * 30);
+    expect(ctx.options.emailVerification?.sendOnSignUp).toBe(true);
     expect(ctx.options.emailVerification?.sendOnSignIn).toBe(true);
     expect(ctx.rateLimit.enabled).toBe(true);
     expect(ctx.rateLimit.customRules?.['/sign-in/email']).toEqual({
@@ -159,5 +161,45 @@ describe('mounted sign-in routes (request guards)', () => {
     expect(lastResponse?.status).toBe(429);
     expect(lastResponse?.headers.get('x-request-id')).toBeTruthy();
     expect(lastResponse?.headers.get('x-retry-after')).toBeTruthy();
+  });
+
+  test('POST /api/auth/sign-up/email rejects missing username with 400 USERNAME_REQUIRED', async () => {
+    const response = await app.handle(
+      new Request('http://localhost/api/auth/sign-up/email', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-forwarded-for': '198.51.100.6',
+        },
+        body: JSON.stringify({
+          name: 'No Username',
+          email: 'nousername@example.test',
+          password: 'password123',
+        }),
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get('x-request-id')).toBeTruthy();
+    const body = (await response.json()) as { code?: string };
+    expect(body.code).toBe('USERNAME_REQUIRED');
+  });
+
+  test('POST /api/auth/is-username-available rejects invalid username with 422', async () => {
+    const response = await app.handle(
+      new Request('http://localhost/api/auth/is-username-available', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-forwarded-for': '198.51.100.7',
+        },
+        body: JSON.stringify({ username: 'Alice' }),
+      }),
+    );
+
+    expect(response.status).toBe(422);
+    expect(response.headers.get('x-request-id')).toBeTruthy();
+    const body = (await response.json()) as { code?: string };
+    expect(body.code).toBe('INVALID_USERNAME');
   });
 });
