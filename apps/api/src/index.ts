@@ -12,7 +12,9 @@ import {
 } from './modules/auth/auth.ts';
 import { createLabelsService } from './modules/labels/service.ts';
 import { createPresetsService } from './modules/presets/service.ts';
+import { createRewardsService } from './modules/rewards/service.ts';
 import { createSettingsService } from './modules/settings/service.ts';
+import { createStreaksService } from './modules/streaks/service.ts';
 import { createTasksService } from './modules/tasks/service.ts';
 import { createTimerService } from './modules/timer/service.ts';
 
@@ -55,6 +57,8 @@ const presetsService = createPresetsService(db);
 const labelsService = createLabelsService(db);
 const tasksService = createTasksService(db);
 const timerService = createTimerService(db);
+const rewardsService = createRewardsService(db);
+const streaksService = createStreaksService(db);
 
 startAccountPurgeJob(db, logger);
 
@@ -67,6 +71,8 @@ const app = createApp({
   labelsService,
   tasksService,
   timerService,
+  rewardsService,
+  streaksService,
 }).listen(env.API_PORT);
 
 logger.info(
