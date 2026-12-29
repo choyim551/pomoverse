@@ -14,6 +14,7 @@ import { createLabelsService } from './modules/labels/service.ts';
 import { createPresetsService } from './modules/presets/service.ts';
 import { createSettingsService } from './modules/settings/service.ts';
 import { createTasksService } from './modules/tasks/service.ts';
+import { createTimerService } from './modules/timer/service.ts';
 
 // Bootstraps validated env, logger, SMTP mailer, database, Better Auth, and HTTP server.
 const env = loadEnv();
@@ -53,6 +54,7 @@ const settingsService = createSettingsService(db);
 const presetsService = createPresetsService(db);
 const labelsService = createLabelsService(db);
 const tasksService = createTasksService(db);
+const timerService = createTimerService(db);
 
 startAccountPurgeJob(db, logger);
 
@@ -64,6 +66,7 @@ const app = createApp({
   presetsService,
   labelsService,
   tasksService,
+  timerService,
 }).listen(env.API_PORT);
 
 logger.info(

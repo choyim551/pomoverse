@@ -22,7 +22,8 @@ import { statsRoutes } from './modules/stats/routes.ts';
 import { streaksRoutes } from './modules/streaks/routes.ts';
 import { createTasksRoutes } from './modules/tasks/routes.ts';
 import type { TasksService } from './modules/tasks/service.ts';
-import { timerRoutes } from './modules/timer/routes.ts';
+import { createTimerRoutes } from './modules/timer/routes.ts';
+import type { TimerService } from './modules/timer/service.ts';
 
 export interface CreateAppOptions {
   logger?: Logger;
@@ -32,6 +33,7 @@ export interface CreateAppOptions {
   presetsService?: PresetsService;
   labelsService?: LabelsService;
   tasksService?: TasksService;
+  timerService?: TimerService;
 }
 
 const REQUEST_START_TIME = new WeakMap<Request, number>();
@@ -172,7 +174,7 @@ export function createApp(options: CreateAppOptions = {}) {
     .use(createPresetsRoutes(options.presetsService))
     .use(createLabelsRoutes(options.labelsService))
     .use(createTasksRoutes(options.tasksService))
-    .use(timerRoutes)
+    .use(createTimerRoutes(options.timerService))
     .use(sessionsRoutes)
     .use(streaksRoutes)
     .use(rewardsRoutes)
