@@ -1,7 +1,7 @@
 import { Elysia } from 'elysia';
-import { ApiError, notImplemented } from '../../lib/errors.ts';
+import { notImplemented } from '../../lib/errors.ts';
 import { CommonErrorResponses, ErrorResponseSchema } from '../../lib/schemas.ts';
-import { getAuthContext } from '../auth/middleware.ts';
+import { requireAuthUser } from '../auth/middleware.ts';
 import {
   DeletionPreviewResponseSchema,
   DeletionRequestBodySchema,
@@ -12,18 +12,6 @@ import {
   RestoreAccountResponseSchema,
 } from './schema.ts';
 import type { AccountService } from './service.ts';
-
-function requireAuthUser(request: Request) {
-  const ctx = getAuthContext(request);
-  if (!ctx) {
-    throw new ApiError({
-      status: 401,
-      code: 'UNAUTHORIZED',
-      message: 'Authentication required.',
-    });
-  }
-  return ctx.user;
-}
 
 // Account management routes (email change, deletion preview/request, and grace-period restore).
 export function createAccountRoutes(service?: AccountService) {

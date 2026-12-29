@@ -87,6 +87,19 @@ export function getAuthContext(request: Request): AuthContext | undefined {
   return REQUEST_AUTH.get(request);
 }
 
+// Returns the authenticated user or throws 401 when auth context is missing.
+export function requireAuthUser(request: Request): AuthContext['user'] {
+  const ctx = getAuthContext(request);
+  if (!ctx) {
+    throw new ApiError({
+      status: 401,
+      code: 'UNAUTHORIZED',
+      message: 'Authentication required.',
+    });
+  }
+  return ctx.user;
+}
+
 // Elysia guard plugin that protects all non-public /api routes using Better Auth sessions.
 export function createAuthGuard(authInstance: Auth) {
   return new Elysia({ name: 'auth-guard' }).onBeforeHandle(
