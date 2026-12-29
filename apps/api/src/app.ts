@@ -6,6 +6,7 @@ import { ApiError, buildErrorResponse } from './lib/errors.ts';
 import { createLogger } from './lib/logger.ts';
 import { accountRoutes } from './modules/account/routes.ts';
 import { auth, type Auth } from './modules/auth/auth.ts';
+import { createAuthGuard } from './modules/auth/middleware.ts';
 import { authOpenApi } from './modules/auth/openapi.ts';
 import { createAuthRoutes } from './modules/auth/routes.ts';
 import { labelsRoutes } from './modules/labels/routes.ts';
@@ -155,6 +156,7 @@ export function createApp(options: CreateAppOptions = {}) {
       },
     )
     .use(createAuthRoutes(authInstance, getRequestId))
+    .use(createAuthGuard(authInstance))
     .use(settingsRoutes)
     .use(accountRoutes)
     .use(presetsRoutes)

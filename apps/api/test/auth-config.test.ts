@@ -10,6 +10,7 @@ import {
   auth,
   isValidUsername,
 } from '../src/modules/auth/auth.ts';
+import { isPublicApiPath } from '../src/modules/auth/middleware.ts';
 
 describe('username validator', () => {
   test('accepts lowercase alphanumeric, underscore, and dot with at least 3 chars', () => {
@@ -232,5 +233,27 @@ describe('mounted sign-in routes (request guards)', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('x-request-id')).toBeTruthy();
     expect(await response.json()).toEqual({ success: true });
+  });
+});
+
+describe('isPublicApiPath', () => {
+  test('marks health, docs, auth, and account restore as public', () => {
+    expect(isPublicApiPath('GET', '/api/health')).toBe(true);
+    expect(isPublicApiPath('GET', '/api/health/')).toBe(true);
+    expect(isPublicApiPath('GET', '/api/docs')).toBe(true);
+    expect(isPublicApiPath('GET', '/api/docs/json')).toBe(true);
+    expect(isPublicApiPath('POST', '/api/auth/sign-in/email')).toBe(true);
+    expect(isPublicApiPath('GET', '/api/auth/get-session')).toBe(true);
+    expect(isPublicApiPath('POST', '/api/account/restore')).toBe(true);
+    expect(isPublicApiPath('POST', '/api/account/restore/')).toBe(true);
+  });
+
+  test('marks domain routes and wrong methods on public paths as protected', () => {
+    expect(isPublicApiPath('GET', '/api/settings')).toBe(false);
+    expect(isPublicApiPath('GET', '/api/timer')).toBe(false);
+    expect(isPublicApiPath('GET', '/api/streaks')).toBe(false);
+    expect(isPublicApiPath('POST', '/api/account/deletion-request')).toBe(false);
+    expect(isPublicApiPath('GET', '/api/account/restore')).toBe(false);
+    expect(isPublicApiPath('POST', '/api/health')).toBe(false);
   });
 });

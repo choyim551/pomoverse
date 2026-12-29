@@ -119,8 +119,24 @@ describe('OpenAPI specification', () => {
     expect(badSettingsBody.error.code).toBe('VALIDATION_ERROR');
   });
 
-  test('stubbed endpoints return 501 NOT_IMPLEMENTED in standard error envelope', async () => {
+  test('protected stubbed endpoints reject unauthenticated requests with 401 UNAUTHORIZED', async () => {
     const response = await app.handle(new Request('http://localhost/api/streaks'));
+    expect(response.status).toBe(401);
+    const body = (await response.json()) as {
+      error: { code: string; message: string; requestId: string };
+    };
+    expect(body.error.code).toBe('UNAUTHORIZED');
+    expect(typeof body.error.requestId).toBe('string');
+  });
+
+  test('public stubbed endpoint returns 501 NOT_IMPLEMENTED in standard error envelope', async () => {
+    const response = await app.handle(
+      new Request('http://localhost/api/account/restore', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ restoreToken: 'sample-restore-token' }),
+      }),
+    );
     expect(response.status).toBe(501);
     const body = (await response.json()) as {
       error: { code: string; message: string; requestId: string };
