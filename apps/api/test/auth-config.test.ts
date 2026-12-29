@@ -3,6 +3,7 @@ import { createApp } from '../src/app.ts';
 import {
   EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
   MIN_PASSWORD_LENGTH,
+  PASSWORD_RESET_EXPIRES_IN_SECONDS,
   SESSION_EXPIRES_IN_SECONDS,
   SESSION_UPDATE_AGE_SECONDS,
   SIGN_IN_RATE_LIMIT_MAX_ATTEMPTS,
@@ -48,6 +49,11 @@ describe('auth configuration for sign-in', () => {
     expect(ctx.password.config.minPasswordLength).toBe(8);
     expect(ctx.options.emailAndPassword?.requireEmailVerification).toBe(true);
     expect(ctx.options.emailAndPassword?.autoSignIn).toBe(false);
+    expect(ctx.options.emailAndPassword?.resetPasswordTokenExpiresIn).toBe(
+      PASSWORD_RESET_EXPIRES_IN_SECONDS,
+    );
+    expect(ctx.options.emailAndPassword?.resetPasswordTokenExpiresIn).toBe(60 * 5);
+    expect(ctx.options.emailAndPassword?.revokeSessionsOnPasswordReset).toBe(true);
     expect(ctx.options.emailVerification?.expiresIn).toBe(EMAIL_VERIFICATION_EXPIRES_IN_SECONDS);
     expect(ctx.options.emailVerification?.expiresIn).toBe(60 * 30);
     expect(ctx.options.emailVerification?.sendOnSignUp).toBe(true);

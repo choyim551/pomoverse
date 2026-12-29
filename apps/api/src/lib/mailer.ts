@@ -3,7 +3,7 @@ import type { Logger } from 'pino';
 import type { Env } from '../config/env.ts';
 import { maskEmail } from './logger.ts';
 
-export interface SendVerificationEmailInput {
+export interface SendEmailLinkInput {
   to: string;
   name: string;
   url: string;
@@ -11,7 +11,8 @@ export interface SendVerificationEmailInput {
 }
 
 export interface Mailer {
-  sendVerificationEmail(input: SendVerificationEmailInput): Promise<void>;
+  sendVerificationEmail(input: SendEmailLinkInput): Promise<void>;
+  sendPasswordResetEmail(input: SendEmailLinkInput): Promise<void>;
 }
 
 // Creates an SMTP mailer via Nodemailer for transactional auth emails without logging tokens.
@@ -62,6 +63,31 @@ export function createMailer(
       });
 
       logger.info({ email: maskEmail(input.to), type: 'verification' }, 'email_sent');
+    },
+    async sendPasswordResetEmail(input) {
+      await transporter.sendMail({
+        from: config.SMTP_FROM,
+        to: input.to,
+        subject: 'Reset your Pomoverse password',
+        text: [
+          `Hi ${input.name},`,
+          '',
+          'We received a request to reset your Pomoverse password:',
+          input.url,
+          '',
+          `This link expires in ${input.expiresInMinutes} minutes.`,
+          'If you did not request a password reset, you can ignore this email.',
+        ].join('\n'),
+        html: [
+          `<p>Hi ${escapeHtml(input.name)},</p>`,
+          '<p>We received a request to reset your Pomoverse password:</p>',
+          `<p><a href="${escapeHtml(input.url)}">Reset password</a></p>`,
+          `<p>This link expires in ${input.expiresInMinutes} minutes.</p>`,
+          '<p>If you did not request a password reset, you can ignore this email.</p>',
+        ].join(''),
+      });
+
+      logger.info({ email: maskEmail(input.to), type: 'password_reset' }, 'email_sent');
     },
   };
 }

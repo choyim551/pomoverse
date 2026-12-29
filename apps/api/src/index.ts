@@ -3,7 +3,11 @@ import { loadEnv } from './config/env.ts';
 import { createDatabase } from './db/client.ts';
 import { createLogger } from './lib/logger.ts';
 import { createMailer } from './lib/mailer.ts';
-import { EMAIL_VERIFICATION_EXPIRES_IN_SECONDS, createAuth } from './modules/auth/auth.ts';
+import {
+  EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
+  PASSWORD_RESET_EXPIRES_IN_SECONDS,
+  createAuth,
+} from './modules/auth/auth.ts';
 
 // Bootstraps validated env, logger, SMTP mailer, database, Better Auth, and HTTP server.
 const env = loadEnv();
@@ -23,6 +27,14 @@ const auth = createAuth(db, {
       name: user.name,
       url,
       expiresInMinutes: EMAIL_VERIFICATION_EXPIRES_IN_SECONDS / 60,
+    });
+  },
+  sendResetPassword: async ({ user, url }) => {
+    await mailer.sendPasswordResetEmail({
+      to: user.email,
+      name: user.name,
+      url,
+      expiresInMinutes: PASSWORD_RESET_EXPIRES_IN_SECONDS / 60,
     });
   },
 });
