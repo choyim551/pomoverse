@@ -10,6 +10,10 @@ import {
   PASSWORD_RESET_EXPIRES_IN_SECONDS,
   createAuth,
 } from './modules/auth/auth.ts';
+import { createLabelsService } from './modules/labels/service.ts';
+import { createPresetsService } from './modules/presets/service.ts';
+import { createSettingsService } from './modules/settings/service.ts';
+import { createTasksService } from './modules/tasks/service.ts';
 
 // Bootstraps validated env, logger, SMTP mailer, database, Better Auth, and HTTP server.
 const env = loadEnv();
@@ -45,10 +49,22 @@ const accountService = createAccountService({
   auth,
   mailer,
 });
+const settingsService = createSettingsService(db);
+const presetsService = createPresetsService(db);
+const labelsService = createLabelsService(db);
+const tasksService = createTasksService(db);
 
 startAccountPurgeJob(db, logger);
 
-const app = createApp({ logger, auth, accountService }).listen(env.API_PORT);
+const app = createApp({
+  logger,
+  auth,
+  accountService,
+  settingsService,
+  presetsService,
+  labelsService,
+  tasksService,
+}).listen(env.API_PORT);
 
 logger.info(
   {

@@ -10,20 +10,28 @@ import { auth, type Auth } from './modules/auth/auth.ts';
 import { createAuthGuard } from './modules/auth/middleware.ts';
 import { authOpenApi } from './modules/auth/openapi.ts';
 import { createAuthRoutes } from './modules/auth/routes.ts';
-import { labelsRoutes } from './modules/labels/routes.ts';
-import { presetsRoutes } from './modules/presets/routes.ts';
+import { createLabelsRoutes } from './modules/labels/routes.ts';
+import type { LabelsService } from './modules/labels/service.ts';
+import { createPresetsRoutes } from './modules/presets/routes.ts';
+import type { PresetsService } from './modules/presets/service.ts';
 import { rewardsRoutes } from './modules/rewards/routes.ts';
 import { sessionsRoutes } from './modules/sessions/routes.ts';
-import { settingsRoutes } from './modules/settings/routes.ts';
+import { createSettingsRoutes } from './modules/settings/routes.ts';
+import type { SettingsService } from './modules/settings/service.ts';
 import { statsRoutes } from './modules/stats/routes.ts';
 import { streaksRoutes } from './modules/streaks/routes.ts';
-import { tasksRoutes } from './modules/tasks/routes.ts';
+import { createTasksRoutes } from './modules/tasks/routes.ts';
+import type { TasksService } from './modules/tasks/service.ts';
 import { timerRoutes } from './modules/timer/routes.ts';
 
 export interface CreateAppOptions {
   logger?: Logger;
   auth?: Auth;
   accountService?: AccountService;
+  settingsService?: SettingsService;
+  presetsService?: PresetsService;
+  labelsService?: LabelsService;
+  tasksService?: TasksService;
 }
 
 const REQUEST_START_TIME = new WeakMap<Request, number>();
@@ -159,11 +167,11 @@ export function createApp(options: CreateAppOptions = {}) {
     )
     .use(createAuthRoutes(authInstance, getRequestId))
     .use(createAuthGuard(authInstance))
-    .use(settingsRoutes)
+    .use(createSettingsRoutes(options.settingsService))
     .use(createAccountRoutes(options.accountService))
-    .use(presetsRoutes)
-    .use(labelsRoutes)
-    .use(tasksRoutes)
+    .use(createPresetsRoutes(options.presetsService))
+    .use(createLabelsRoutes(options.labelsService))
+    .use(createTasksRoutes(options.tasksService))
     .use(timerRoutes)
     .use(sessionsRoutes)
     .use(streaksRoutes)
